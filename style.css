@@ -1,0 +1,375 @@
+/* ============================================================
+   SPIN THE WHEEL - Windows 95 Style CSS
+   Palette: light pink + pastel accents on classic Win95 grey
+   ============================================================ */
+
+/* --- Google Font for that chunky Win95 feel --- */
+@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+/* --- CSS Variables --- */
+:root {
+    /* Win95 base greys */
+    --win95-bg:        #c0c0c0;  /* classic desktop grey */
+    --win95-light:     #ffffff;  /* highlight edge */
+    --win95-dark:      #808080;  /* shadow edge */
+    --win95-darkest:   #000000;  /* outer border */
+    --win95-titlebar:  #000080;  /* classic blue titlebar */
+    --win95-title-txt: #ffffff;
+
+    /* Pink/pastel theme */
+    --pink-main:       #f4a7b9;  /* soft rose */
+    --pink-dark:       #d47a90;  /* darker rose for titlebar */
+    --pink-light:      #fce4ec;  /* pale blush panel bg */
+
+    /* Pastel wheel segment colors */
+    --pastel-1: #f8bbd0;  /* pink */
+    --pastel-2: #e1bee7;  /* lavender */
+    --pastel-3: #b3e5fc;  /* sky blue */
+    --pastel-4: #c8e6c9;  /* mint green */
+    --pastel-5: #fff9c4;  /* butter yellow */
+    --pastel-6: #ffe0b2;  /* peach */
+    --pastel-7: #f0f4c3;  /* lime */
+    --pastel-8: #d7ccc8;  /* blush grey */
+
+    /* Typography */
+    --font-main: 'VT323', 'Courier New', monospace;
+}
+
+/* --- Reset & Base --- */
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--win95-bg);
+    /* subtle tiled desktop pattern */
+    background-image: repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.03) 2px,
+        rgba(0,0,0,0.03) 4px
+    );
+    font-family: var(--font-main);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+/* --- Win95 raised border mixin (used via class) --- */
+/* raised: light top-left, dark bottom-right */
+.raised {
+    border: 2px solid;
+    border-color: var(--win95-light) var(--win95-darkest) var(--win95-darkest) var(--win95-light);
+    box-shadow: inset 1px 1px 0 var(--win95-dark);
+}
+
+/* sunken: dark top-left, light bottom-right */
+.sunken {
+    border: 2px solid;
+    border-color: var(--win95-darkest) var(--win95-light) var(--win95-light) var(--win95-darkest);
+    box-shadow: inset -1px -1px 0 var(--win95-dark);
+}
+
+/* ============================================================
+   MAIN WINDOW / CONTAINER
+   ============================================================ */
+.container {
+    background-color: var(--win95-bg);
+    /* outer double border = Win95 window frame */
+    border: 2px solid;
+    border-color: var(--win95-light) var(--win95-darkest) var(--win95-darkest) var(--win95-light);
+    box-shadow:
+        1px 1px 0 var(--win95-dark),
+        inset 1px 1px 0 var(--win95-light);
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+
+/* --- Title Bar --- */
+.container h1 {
+    background: linear-gradient(to right, var(--pink-dark), var(--pink-main));
+    color: #fff;
+    font-family: var(--font-main);
+    font-size: 1.3rem;
+    letter-spacing: 1px;
+    padding: 5px 8px 4px 8px;
+    /* fake window control buttons via after */
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    user-select: none;
+    text-shadow: 1px 1px 0 rgba(0,0,0,0.4);
+    border-bottom: 2px solid var(--win95-darkest);
+}
+
+/* Fake Win95 close/minimise buttons */
+.container h1::after {
+    content: "─  □  ✕";
+    font-size: 0.85rem;
+    letter-spacing: 2px;
+    background: var(--win95-bg);
+    color: #000;
+    padding: 1px 4px;
+    border: 1px solid;
+    border-color: var(--win95-light) var(--win95-darkest) var(--win95-darkest) var(--win95-light);
+    cursor: default;
+    line-height: 1;
+}
+
+/* ============================================================
+   WHEEL CONTAINER — the sunken panel that holds the wheel
+   ============================================================ */
+.wheel-container {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    margin: 20px auto 10px auto;
+}
+
+/* The wheel — now a <canvas>, JS draws all segments and text */
+.wheel {
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    display: block;
+    /* thick Win95-style raised ring */
+    border: 4px solid;
+    border-color: var(--win95-light) var(--win95-darkest) var(--win95-darkest) var(--win95-light);
+    box-shadow:
+        0 0 0 2px var(--win95-dark),
+        4px 4px 8px rgba(0,0,0,0.3);
+}
+
+/* Wheel center hub — the little raised pin */
+.wheel-center {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--win95-bg);
+    border: 2px solid;
+    border-color: var(--win95-light) var(--win95-darkest) var(--win95-darkest) var(--win95-light);
+    box-shadow: 1px 1px 0 var(--win95-dark);
+    z-index: 10;
+}
+
+/* Pointer triangle — points right, sits at 3 o'clock */
+.wheel-pointer {
+    position: absolute;
+    top: 50%;
+    right: -18px;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-top: 14px solid transparent;
+    border-bottom: 14px solid transparent;
+    border-right: 26px solid var(--pink-dark);
+    /* Win95 shadow on pointer */
+    filter: drop-shadow(1px 1px 0 #000);
+    z-index: 10;
+}
+
+/* ============================================================
+   RESULT DISPLAY
+   ============================================================ */
+#result {
+    font-family: var(--font-main);
+    font-size: 1.6rem;
+    color: #000;
+    text-align: center;
+    min-height: 2rem;
+    margin: 4px 12px 10px 12px;
+    padding: 4px 8px;
+    /* sunken text box */
+    border: 2px solid;
+    border-color: var(--win95-darkest) var(--win95-light) var(--win95-light) var(--win95-darkest);
+    background: var(--win95-light);
+    letter-spacing: 1px;
+}
+
+#result:empty {
+    background: var(--pink-light);
+}
+
+/* ============================================================
+   CONTROLS PANEL
+   ============================================================ */
+.controls {
+    background: var(--win95-bg);
+    padding: 10px 12px 14px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    border-top: 2px solid;
+    border-color: var(--win95-darkest) var(--win95-light) var(--win95-light) var(--win95-darkest);
+}
+
+/* --- Input Group --- */
+.input-group {
+    display: flex;
+    gap: 6px;
+}
+
+#item-input {
+    flex: 1;
+    font-family: var(--font-main);
+    font-size: 1.1rem;
+    padding: 3px 6px;
+    background: #fff;
+    color: #000;
+    /* sunken input style */
+    border: 2px solid;
+    border-color: var(--win95-darkest) var(--win95-light) var(--win95-light) var(--win95-darkest);
+    outline: none;
+}
+
+#item-input::placeholder {
+    color: var(--win95-dark);
+    font-style: italic;
+}
+
+#item-input:focus {
+    background: var(--pink-light);
+}
+
+/* --- Win95 Buttons --- */
+button {
+    font-family: var(--font-main);
+    font-size: 1.1rem;
+    padding: 3px 12px 2px 12px;
+    background: var(--win95-bg);
+    color: #000;
+    cursor: pointer;
+    /* raised button border */
+    border: 2px solid;
+    border-color: var(--win95-light) var(--win95-darkest) var(--win95-darkest) var(--win95-light);
+    box-shadow: inset 1px 1px 0 var(--win95-dark);
+    letter-spacing: 1px;
+    min-width: 60px;
+    transition: none;
+    user-select: none;
+}
+
+button:active:not(:disabled) {
+    /* sunken on click */
+    border-color: var(--win95-darkest) var(--win95-light) var(--win95-light) var(--win95-darkest);
+    padding: 4px 11px 1px 13px; /* shifts content 1px down-right */
+}
+
+button:disabled {
+    color: var(--win95-dark);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Add button — blush accent */
+#add-btn {
+    background: var(--pink-light);
+    border-color: var(--win95-light) var(--win95-darkest) var(--win95-darkest) var(--win95-light);
+}
+
+/* SPIN button — the hero button */
+#spin-btn {
+    width: 100%;
+    font-size: 1.6rem;
+    padding: 6px 0 4px 0;
+    letter-spacing: 3px;
+    background: var(--pink-main);
+    border-color: var(--win95-light) var(--win95-darkest) var(--win95-darkest) var(--win95-light);
+    box-shadow: 2px 2px 0 var(--win95-darkest);
+    margin-top: 4px;
+}
+
+#spin-btn:active:not(:disabled) {
+    box-shadow: none;
+    transform: translate(2px, 2px);
+    border-color: var(--win95-darkest) var(--win95-light) var(--win95-light) var(--win95-darkest);
+}
+
+#spin-btn:disabled {
+    background: var(--win95-bg);
+}
+
+/* ============================================================
+   ITEMS LIST
+   ============================================================ */
+.items-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 32px;
+    padding: 6px;
+    /* sunken list panel */
+    border: 2px solid;
+    border-color: var(--win95-darkest) var(--win95-light) var(--win95-light) var(--win95-darkest);
+    background: var(--win95-light);
+}
+
+/* Individual item tags */
+.item-tag {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-main);
+    font-size: 1rem;
+    padding: 1px 6px 1px 8px;
+    background: var(--pink-light);
+    /* tiny raised badge */
+    border: 2px solid;
+    border-color: var(--win95-light) var(--win95-darkest) var(--win95-darkest) var(--win95-light);
+    cursor: default;
+    white-space: nowrap;
+}
+
+/* small × remove button inside each tag */
+.item-tag .remove-btn {
+    font-size: 0.85rem;
+    min-width: unset;
+    padding: 0 3px;
+    line-height: 1;
+    margin-left: 2px;
+    background: var(--win95-bg);
+    border-width: 1px;
+}
+
+/* ============================================================
+   SPINNING ANIMATION STATE
+   When JS adds .spinning to the wheel, pulse the result area
+   ============================================================ */
+.wheel.spinning {
+    cursor: not-allowed;
+}
+
+/* Winning flash — JS can add .winner to #result */
+#result.winner {
+    background: var(--pastel-5);
+    animation: flash-win 0.4s steps(1, end) 3;
+}
+
+@keyframes flash-win {
+    0%   { background: var(--pastel-5); color: #000; }
+    50%  { background: var(--pink-main); color: #fff; }
+    100% { background: var(--pastel-5); color: #000; }
+}
+
+/* ============================================================
+   SCROLLBAR — Win95 style (Webkit only)
+   ============================================================ */
+::-webkit-scrollbar { width: 16px; }
+::-webkit-scrollbar-track { background: var(--win95-bg); }
+::-webkit-scrollbar-thumb {
+    background: var(--win95-bg);
+    border: 2px solid;
+    border-color: var(--win95-light) var(--win95-darkest) var(--win95-darkest) var(--win95-light);
+}

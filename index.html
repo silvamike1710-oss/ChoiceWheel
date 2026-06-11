@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="widht=device-width, initial-scale=1.0">
+        <title>Spin The Wheel!</title>
+        <link rel="stylesheet" href="style.css">
+    </head>
+    <body>
+        <div class="container">
+            <h1>Spin The Wheel!</h1>
+
+            <div class="wheel-container">
+                <div class="wheel-pointer"></div>
+                <canvas class="wheel" id="wheel" width="300" height="300"></canvas>
+                <div class="wheel-center"></div>
+            </div>
+
+            <div id="result"></div>
+
+            <div class="controls">
+                <div class="input-group">
+                    <input type="text" id="item-input" placeholder="Add Item">
+                    <button id="add-btn">Add</button>
+                </div>
+
+                <div class="items-list" id="items-list"></div>
+                <button id="spin-btn" disabled>SPIN!</button>
+            </div>
+        </div>
+        <script src="script.js"></script>
+    </body>
+</html>
